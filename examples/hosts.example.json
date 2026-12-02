@@ -1,0 +1,21 @@
+{
+  "hosts": [
+    {
+      "id": "my-dsw",
+      "name": "My DSW",
+      "kind": "ssh",
+      "category": "dsw",
+      "group": "Research",
+      "alias": "my-dsw",
+      "hostname": "",
+      "user": "",
+      "port": 22,
+      "identityFile": "",
+      "knownHostsFile": "",
+      "jump": "",
+      "defaultCwd": "/data/my-project",
+      "workspacePaths": ["/data/my-project"],
+      "binPaths": ["/home/researcher/.local/bin"]
+    }
+  ]
+}

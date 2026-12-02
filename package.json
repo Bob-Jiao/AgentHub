@@ -1,0 +1,23 @@
+{
+  "name": "agent-hub-local",
+  "version": "0.2.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:integration": "node tests/integration.mjs",
+    "vendor": "node scripts/sync-vendor.mjs"
+  },
+  "dependencies": {
+    "@xterm/xterm": "^5.5.0",
+    "@xterm/addon-fit": "^0.10.0",
+    "node-pty": "^1.1.0",
+    "ws": "^8.18.0"
+  },
+  "description": "A local-first workspace for native AI agents on your computer and SSH/DSW clusters",
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,17 @@
+Agent Hub uses the following open-source components:
+
+SCOPE (securityCFS/SCOPE), version 0.2.7 / source commit f843491
+https://github.com/securityCFS/SCOPE
+MIT license: licenses/SCOPE-MIT.txt
+Files reused: lib/history-probe.py and lib/agy-history.py, originally bridge/session-catalog/probe.py and agy-history.py.
+Modification: catalog cache moved to Agent Hub's own cache location via AGENTHUB_CACHE_DIR.
+The SCOPE server, UI, and supervisor are not used or started by Agent Hub.
+
+node-pty, @xterm/xterm, @xterm/addon-fit, ws
+Their license files are retained in their respective node_modules packages.
+The xterm and addon-fit browser bundles are copied without modification to public/vendor.
+Their MIT license notices are also included in licenses/xterm-MIT.txt and licenses/xterm-addon-fit-MIT.txt.
+
+Agent CLI executables and accounts are supplied separately by the user on each execution host.
+Kimi resume argument reference:
+https://github.com/MoonshotAI/kimi-cli/blob/main/docs/en/reference/kimi-command.md
