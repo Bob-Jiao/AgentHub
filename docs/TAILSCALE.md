@@ -69,3 +69,11 @@ Serve 会设置经过验证的 `Tailscale-User-Login`，并清理客户端伪造
 参考：[Tailscale Serve 官方文档与身份头](https://tailscale.com/docs/features/tailscale-serve#identity-headers)。
 
 源代码仓库公开不代表服务或会话公开。主机配置、私钥、日志和历史记录都留在运行机器上，不随源码发布。服务所在机器需要开机、联网并保持 Tailscale 和 AgentHub 运行；当前项目没有自动配置开机自启或关闭系统休眠。
+
+## 按设备隔离共享集群
+
+当实验机或 DSW 与个人电脑使用同一个 Tailscale 登录账号时，单独按账号授权不能隔离它们。可在本地 `state/remote-access.json` 增加 `clientIPs` 数组，填写获准访问个人 AgentHub 的设备 Tailscale IPv4 / IPv6 地址。
+
+启用后同时检查账号和设备地址；未列入的实验机、DSW、手机都会被拒绝。手机首次加入时，需在服务端核实设备后加入其地址并重启。不要把共享给他人控制的集群加入白名单。应用只信任 Tailscale Serve 追加的最后一个 X-Forwarded-For 地址，后端继续仅监听回环地址。
+
+这是服务入口权限隔离，不是同一操作系统内的进程沙箱；若要求服务端进程相互不信任，应部署到独立用户、虚拟机或主机。

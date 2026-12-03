@@ -17,3 +17,12 @@ test('discovery returns Linux devices and matches existing hosts without exposin
   const d=peerDevices({Peer:{a:{ID:'a',HostName:'gpu',OS:'linux',TailscaleIPs:['100.64.0.2'],Online:true,UserID:99},b:{OS:'linux',ShareeNode:true,TailscaleIPs:['100.64.0.3']},c:{OS:'android',TailscaleIPs:['100.64.0.4']}}},[{id:'saved',hostname:'100.64.0.2'}]);
   assert.equal(d.length,1);assert.equal(d[0].hostId,'saved');assert.equal(d[0].UserID,undefined);
 });
+
+test('device allowlist rejects remote source spoofing and missing identity',()=>{
+  const restricted=remoteSettings({origin:remote.origin,users:['owner@example.com'],clientIPs:['100.64.0.1']});
+  for(const [xff,expected] of [['100.64.0.1',true],['100.64.0.2',false],['100.64.0.1, 100.64.0.2',false],['',false]]){
+    const r=req(4320,remote.host,'owner@example.com');r.headers['x-forwarded-for']=xff;
+    assert.equal(accessContext(r,local,restricted).allowed,expected);
+  }
+  assert.throws(()=>remoteSettings({origin:remote.origin,users:['owner'],clientIPs:[]}));
+});
