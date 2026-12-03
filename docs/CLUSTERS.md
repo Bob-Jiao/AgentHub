@@ -84,7 +84,7 @@ npm test
 npm run test:integration
 ```
 
-私有仓库先配置该机器自己的 GitHub 访问权限，不把访问令牌写进 clone URL。
+本仓库公开，可直接克隆，无需提供访问令牌。
 
 ### 2. 启动
 

@@ -1,0 +1,5 @@
+{
+  "origin": "https://your-device.your-tailnet.ts.net:8443",
+  "port": 4320,
+  "users": ["you@example.com"]
+}

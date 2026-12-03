@@ -33,18 +33,22 @@ npm ci
 npm start
 ```
 
-打开 **http://127.0.0.1:4317/**（请使用 `127.0.0.1`，不要替换成 `localhost`）。私有仓库需先用有权限的 GitHub 账号认证。
+打开 **http://127.0.0.1:4317/**（请使用 `127.0.0.1`，不要替换成 `localhost`）。本仓库公开，可直接克隆。
 
 Windows 也可在安装依赖后双击 `start.cmd` 在后台启动，`stop.cmd` 停止。仓库不包含 Node 运行时；脚本优先使用本机 Node，若存在 `runtime/node.exe` 则使用它。
 
 Linux 若 `node-pty` 需要源码编译，先安装发行版的 Python、make 和 C++ 编译器（Debian/Ubuntu 通常为 `python3 build-essential`），再运行 `npm ci`。无需在远端 DSW 安装 AgentHub 的 npm 依赖，除非也要把网页服务部署在那里。
+
+## Tailscale 与手机
+
+支持直接发现 Tailscale Linux 设备并自动填写地址；手机通过 Tailscale HTTPS 访问，在浏览器中添加到主屏幕即可使用。配置步骤见 [Tailscale 直连与手机使用](docs/TAILSCALE.md)。服务端仍运行在电脑或 Linux 主机上。
 
 ## 接入其他 DSW / 集群
 
 推荐保留一套 AgentHub，通过 SSH 连接多台机器。详细步骤见 [集群接入与部署](docs/CLUSTERS.md)。
 
 1. 在运行 AgentHub 的电脑确认现有 SSH 命令可以登录目标机器。
-2. 网页点击“连接主机”，填写 SSH 别名，或地址、用户名、端口及密钥路径。
+2. 网页点击“连接主机”，优先选择 Tailscale 设备并填写用户名；也可切换“手动 SSH”。
 3. 选择 DSW / 集群类型，填写默认目录及常用目录，例如 `/data`。
 4. 若 CLI 由 nvm 等安装，在高级选项填写其 `bin` 目录。
 5. 首次连接打开“SSH 终端”，核对指纹并登录；再点击“检测连接”和“扫描历史”。自动扫描使用 `BatchMode=yes`，需要密钥/ssh-agent 等免交互认证。
@@ -68,10 +72,10 @@ Python 自动发现会优先使用 PATH 中的 Python 3；Windows 也检查当�
 ## 访问与会话边界
 
 - 服务固定绑定 `127.0.0.1`；首页向本地访问者发放随机 HttpOnly Cookie，并校验 Host、Origin 和 WebSocket 来源。它不是多用户身份认证服务：能访问该回环端口的本机用户可控制其配置的主机。
-- 不要直接反向代理到公网或共享整个端口。远程使用时通过你自己的 SSH 隧道访问，见部署文档。
+- 远程访问支持 Tailscale Serve 独立身份校验入口（见上文），或自己的 SSH 隧道。不要将默认 4317 本机端口直接反向代理公开。
 - 关闭浏览器不会结束当前终端；关闭服务或电脑会中断本机终端，远端任务能否继续取决于远端程序。长任务建议使用 tmux 或集群调度器；当前未实现自动 tmux 托管或 Slurm 调度。
 - 原生历史可重新扫描再恢复；终端滚屏只保存在内存。避免两个客户端同时写入同一个原生会话。
-- Kimi/DSH 外部历史索引、手机共享入口、多用户权限隔离和 GPU 持续监控尚未实现。
+- Kimi/DSH 外部历史索引、逐主机的多用户权限隔离和 GPU 持续监控尚未实现。
 
 ## 开发与验证
 
