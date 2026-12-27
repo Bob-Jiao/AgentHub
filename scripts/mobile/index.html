@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101416"><title>AgentHub · 移动工作台</title>
+<link rel="stylesheet" href="/mobile.css"><script type="module" src="/mobile.js"></script>
+</head><body>
+<main>
+<section id="login" hidden>
+ <div class="brand"><span class="logo">ah</span>AgentHub</div>
+ <h1>登录移动工作台</h1>
+ <p>在绑定的飞书机器人私聊发送 <b>手机版</b>，输入收到的 9 位登录码。</p>
+ <form id="auth"><input id="code" maxlength="12" autocomplete="one-time-code" inputmode="numeric" aria-label="一次性登录码" placeholder="一次性登录码" required>
+ <button class="primary full">进入工作台　→</button></form>
+ <small>登录码 5 分钟内有效。登录后此设备可使用 24 小时。</small>
+</section>
+<section id="home" hidden>
+ <header><div class="brand"><span class="logo">ah</span>AgentHub</div>
+ <div class="group"><button id="reload" aria-label="刷新会话">↻</button><button id="logout">退出</button></div></header>
+ <div class="headline"><div><h1>我的会话</h1><small id="stats"></small></div><button id="create" class="primary">＋ 新任务</button></div>
+ <div class="hosts" id="hosts"></div>
+ <input id="search" type="search" aria-label="搜索会话" placeholder="搜索会话、设备、Agent">
+ <nav id="tabs"><button data-tab="all">最近</button><button data-tab="live">进行中</button><button data-tab="star">已订阅</button></nav>
+ <div id="rows"></div>
+</section>
+<section id="detail" hidden>
+ <header><button id="back" aria-label="返回会话列表">‹</button><div class="grow"><strong id="title"></strong><small id="meta"></small></div><button id="watch">☆ 订阅</button></header>
+ <div id="timeline"><button id="earlier" class="full" hidden>查看更早消息</button><div id="messages"></div><div id="plan"></div></div>
+ <button id="jump" hidden>↓ 最新</button>
+ <footer id="editor"><div id="readonly" hidden></div>
+ <div id="compose"><textarea id="prompt" placeholder="输入任务说明，支持多行…" aria-label="任务说明" maxlength="12000" rows="3"></textarea><div class="group spread"><small>预览后确认派发</small><button class="primary" id="preview">预览　↑</button></div></div></footer>
+</section>
+<div id="loading">正在连接工作台…</div>
+</main>
+<dialog id="confirm"><h2>确认派发</h2><div id="target"></div><div id="review"></div>
+<small>工作区写入 · 需要审批时请回桌面处理</small><div class="group"><button id="edit">返回修改</button><button class="primary" id="send">确认派发</button></div></dialog>
+<div id="notice" role="status" hidden></div>
+</body></html>

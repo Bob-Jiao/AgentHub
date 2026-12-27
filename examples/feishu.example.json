@@ -1,0 +1,9 @@
+{
+  "cli": "C:\\tools\\lark-cli.exe",
+  "app": "cli_replace_with_app_id",
+  "owner": "ou_replace_with_your_open_id",
+  "hosts": {
+    "lab": "local",
+    "gpu": "replace-with-host-id"
+  }
+}

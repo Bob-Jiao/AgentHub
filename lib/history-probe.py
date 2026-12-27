@@ -33,7 +33,7 @@ def text(content):
         return ""
     return "\n".join(part.get("text", "") for part in content if isinstance(part, dict) and part.get("type") in ("text", "input_text", "output_text"))
 
-def records(filename, full=False, max_bytes=2_000_000):
+def records(filename, full=False, max_bytes=2_000_000, codex=False):
     with open(filename, "rb") as handle:
         size = os.fstat(handle.fileno()).st_size
         if full:
@@ -55,11 +55,17 @@ def records(filename, full=False, max_bytes=2_000_000):
                     pass
             return
         data = handle.read(24_000)
-        if size > 24_000:
-            data = data.rsplit(b"\n", 1)[0] + b"\n"
-            handle.seek(max(24_000, size - 24_000))
-            handle.readline()
-            data += handle.read(24_000)
+        # Codex includes its base instructions in the first session_meta line.
+        # Read that line separately when it exceeds the usual sampling window.
+        if codex and b"\n" not in data and size > len(data):
+            data += handle.readline(1_048_576 - len(data))
+            if data.endswith(b"\n"):
+                data += handle.read(24_000)
+        if size > handle.tell():
+            # Keep only complete records and bound reads even for a huge blob.
+            data = data.rpartition(b"\n")[0] + b"\n"
+            handle.seek(max(handle.tell() - 1, size - 24_001))
+            data += handle.read(24_001).partition(b"\n")[2]
     for line in data.splitlines():
         try:
             value = json.loads(line)
@@ -69,15 +75,21 @@ def records(filename, full=False, max_bytes=2_000_000):
             pass
 
 def metadata(provider, filename):
-    item = {"provider": provider, "sessionId": Path(filename).stem, "path": filename,
+    session_id = Path(filename).stem
+    # A partially written or oversized record can still be correlated with the
+    # local Codex index using the UUID at the end of the rollout filename.
+    if provider == "codex" and session_id.startswith("rollout-") and session_id[-37:-36] == "-" and UUID_RE.fullmatch(session_id[-36:]):
+        session_id = session_id[-36:].lower()
+    item = {"provider": provider, "sessionId": session_id, "path": filename,
             "cwd": "", "title": "", "model": "", "updatedAt": int(os.path.getmtime(filename) * 1000)}
-    for row in records(filename):
+    for row in records(filename, codex=provider == "codex"):
         if provider == "codex":
             payload = row.get("payload") if isinstance(row.get("payload"), dict) else {}
             if row.get("type") == "session_meta":
                 item.update(sessionId=payload.get("id") or item["sessionId"], cwd=payload.get("cwd") or item["cwd"])
             if row.get("type") == "turn_context":
                 item["model"] = payload.get("model") or item["model"]
+                item["cwd"] = item["cwd"] or payload.get("cwd") or ""
             if row.get("type") == "response_item" and payload.get("role") == "user":
                 value = text(payload.get("content"))
                 if value and not value.lstrip().startswith(("<", "# AGENTS", "# Instructions")):
@@ -299,6 +311,37 @@ def pid_tty_and_scope(pid, tmux_ttys):
 def _format_lock_reason(tty, pid, in_tmux):
     where = f"tmux ({tty})" if (in_tmux and tty) else (tty or "远端终端")
     return f"外部终端占用 ({where} · PID {pid})" if pid else f"外部终端占用 ({where})"
+
+def codex_terminal_files():
+    """Sample open rollout files for this user's interactive Linux Codex processes."""
+    opened = set()
+    if not hasattr(os, "getuid"):
+        return opened
+    uid = os.getuid()
+    try:
+        for proc in Path("/proc").iterdir():
+            if not proc.name.isdigit():
+                continue
+            try:
+                if proc.stat().st_uid != uid or (proc / "comm").read_bytes().strip() != b"codex":
+                    continue
+                fds = proc / "fd"
+                if not re.fullmatch(r"/dev/(?:pts/\d+|tty\d*)", os.readlink(fds / "0")):
+                    continue
+                for fd in fds.iterdir():
+                    try:
+                        if Path(os.readlink(fd)).match("rollout-*.jsonl"):
+                            # Compare identities with files in the scan, including
+                            # when CODEX_HOME resolves through a symlink.
+                            stat = fd.stat()
+                            opened.add((stat.st_dev, stat.st_ino))
+                    except OSError:
+                        continue  # The process may have just closed the file.
+            except OSError:
+                continue
+    except OSError:
+        pass  # /proc may not be available or visible inside the container.
+    return opened
 
 def detect_claude_external_locks(tmux_ttys, target_sid=None):
     if os.name == "nt":
@@ -1312,6 +1355,7 @@ else:
     entries, errors, next_cache = [], [], {}
     now_ts = time.time()
     tmux_ttys = collect_tmux_ttys()
+    codex_open = codex_terminal_files()
     claude_locks = detect_claude_external_locks(tmux_ttys)
     agy_locks = detect_agy_external_locks(tmux_ttys)
     for provider in ("codex", "claude"):
@@ -1324,9 +1368,13 @@ else:
                 sub_mtime = os.stat(sub_dir).st_mtime if sub_dir and sub_dir.is_dir() else 0
                 recent = (now_ts - max(stat.st_mtime, sub_mtime)) < 600
                 stamp = [stat.st_mtime_ns, stat.st_size]
+                if provider == "codex":
+                    stamp.append(2)  # Invalidate old metadata keyed by a rollout stem.
                 saved = cache.get(filename)
                 item = dict(saved["item"]) if saved and saved.get("stamp") == stamp else metadata(provider, filename)
                 next_cache[filename] = {"stamp": stamp, "item": item}
+                if provider == "codex" and (stat.st_dev, stat.st_ino) in codex_open:
+                    item = {**item, "externalTerminal": True}
                 if provider == "claude":
                     if recent and sub_dir and sub_dir.is_dir():
                         sub_list, _ = claude_subagents(filename, now_ts, limit=32)

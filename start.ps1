@@ -1,6 +1,8 @@
 param([switch]$OpenBrowser)
 $ErrorActionPreference='Stop'
 $hubRoot=$PSScriptRoot
+$hubCodex=Join-Path $hubRoot 'runtime\codex'
+if(Test-Path -LiteralPath (Join-Path $hubCodex 'codex.cmd')) {$env:PATH=$hubCodex+';'+$env:PATH}
 $hubNode=Join-Path $hubRoot 'runtime\node.exe'
 if(-not(Test-Path -LiteralPath $hubNode)) {$hubNode=(Get-Command node -ErrorAction Stop).Source}
 if(-not $env:AGENTHUB_CWD) {$env:AGENTHUB_CWD=$hubRoot}
@@ -17,4 +19,7 @@ if(-not $running){
   Write-Output "Agent Hub started (PID $($process.Id))."
 }else{Write-Output 'Agent Hub is already running.'}
 Write-Output $hubUrl
+if ($hubPort -eq 4317 -and $hubState -eq (Join-Path $hubRoot 'state') -and (Test-Path -LiteralPath (Join-Path $hubState 'feishu.json'))) {
+  Start-Process -WindowStyle Hidden -FilePath $hubNode -ArgumentList 'scripts/feishu.mjs' -WorkingDirectory $hubRoot
+}
 if($OpenBrowser){Start-Process $hubUrl}

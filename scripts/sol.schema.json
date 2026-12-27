@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": [
+        "chat",
+        "progress",
+        "hosts",
+        "task",
+        "experiment"
+      ]
+    },
+    "reply": {
+      "type": "string"
+    },
+    "host": {
+      "type": "string"
+    },
+    "prompt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "action",
+    "reply",
+    "host",
+    "prompt"
+  ]
+}

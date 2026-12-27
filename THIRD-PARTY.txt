@@ -12,6 +12,10 @@ Their license files are retained in their respective node_modules packages.
 The xterm and addon-fit browser bundles are copied without modification to public/vendor.
 Their MIT license notices are also included in licenses/xterm-MIT.txt and licenses/xterm-addon-fit-MIT.txt.
 
+Marked 18.4.1 (https://github.com/markedjs/marked)
+The browser module is copied without modification to public/vendor/marked.esm.js.
+License information is included in licenses/marked-MIT.txt.
+
 Agent CLI executables and accounts are supplied separately by the user on each execution host.
 Kimi resume argument reference:
 https://github.com/MoonshotAI/kimi-cli/blob/main/docs/en/reference/kimi-command.md

@@ -1,6 +1,6 @@
 {
   "name": "agent-hub-local",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,8 +10,9 @@
     "vendor": "node scripts/sync-vendor.mjs"
   },
   "dependencies": {
-    "@xterm/xterm": "^5.5.0",
     "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "marked": "18.4.1",
     "node-pty": "^1.1.0",
     "ws": "^8.18.0"
   },
